@@ -41,11 +41,10 @@ You lose when nobody with usage left can act.
 | 4 | Random mansion generation | Mansion, Floor (linked list of rooms), Room, GuardRoom, Guard | Zunaira | done |
 | 5 | Top-down movement and doors | PlayScreen, Character (move, position) | Zunaira | done |
 | 6 | Guard fights | CrewMember (>, ==, loseUsage), Guard (weaken), GuardRoom (runs the fight) | Ayna | done |
-| 7 | Timed puzzles | Puzzle (abstract), Riddle, MissingLetter, Multiplication, PuzzleFactory, PuzzleRoom | Ayna (puzzles), Zunaira (PuzzleRoom) | **not yet.** PuzzleRoom exists (vault + artifact) but has no puzzle or timer |
+| 7 | Timed puzzles | Puzzle (abstract), Riddle, MissingLetter, Multiplication, PuzzleFactory, PuzzleRoom | Ayna (puzzles), Zunaira (PuzzleRoom) | done |
 | 8 | Dialogue | Dialogue, DialogueLine (linked list), Character::speak | Zunaira | **not yet** |
 | 9 | Win, lose and results | Mission (isWon, isLost), ResultScreen | Ayna | done |
-| 10 | Sound | AudioManager | Zunaira | **not yet** |
-| 11 | Play again and final testing | all classes | both | the menu lets you start a new mission again; full testing later |
+| 10 | Play again and final testing | all classes | both | the menu lets you start a new mission again; full testing later |
 
 Other things not in the game yet: climbing from floor 1 up to the target floor (the crew starts on the target floor).
 
