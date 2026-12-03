@@ -98,7 +98,7 @@ Helper classes that are not in the proposal list: `RoomInfo` (reads data/rooms.t
 - **Memory:** plain pointers with `new` and `delete`. Each class that creates objects deletes them in its destructor (Mission -> Mansion -> Floor -> Room -> Guard).
 
 ## Work split
-- Zunaira: Game + Screen + MenuScreen, Mansion / Floor / Room / RoomInfo, PlayScreen walking (`moveActive`) and `Character::move`, PuzzleRoom.
+- Zunairah: Game + Screen + MenuScreen, Mansion / Floor / Room / RoomInfo, PlayScreen walking (`moveActive`) and `Character::move`, PuzzleRoom.
 - Ayna: CrewMember + CrewSelectScreen, Artifact / Mission + IntelScreen, Guard + `GuardRoom::fight`, ResultScreen.
 
 More: `LEARNING_RESOURCES.md` (where to learn SFML and each C++ idea) and `CREDITS.md`.
