@@ -1,5 +1,3 @@
-// The welcome screen with five choices: New Mission, View Crew, Kaz's Intel, How to Play, Exit.
-
 #ifndef MENUSCREEN_HPP
 #define MENUSCREEN_HPP
 
