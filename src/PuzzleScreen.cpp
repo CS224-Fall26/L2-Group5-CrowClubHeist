@@ -1,9 +1,8 @@
 #include "PuzzleScreen.hpp"
 #include "Game.hpp"
 #include "UI.hpp"
+#include <iostream>
 #include <string>
-
-//sets the screen up: the active crew member starts the clock.
 PuzzleScreen::PuzzleScreen(Game* newGame) : Screen(newGame){
     mission = game->getMission();
     typed = "";
@@ -11,11 +10,12 @@ PuzzleScreen::PuzzleScreen(Game* newGame) : Screen(newGame){
     timeLeft = totalTime;
     message = "";
     saidHurry = false;
-    background.loadFromFile("assets/rooms/study.png");
+    if (!background.loadFromFile("assets/rooms/study.png")){
+        cout << "Could not load the background picture" << endl;
+    }
 }
 
-//keys: letters and numbers are typed, Backspace deletes one letter, Enter sends the answer.
-//SFML gives us typed letters with the event TextEntered (event.text.unicode is the letter's number).
+
 void PuzzleScreen::handleEvent(const sf::Event& event){
     Puzzle* puzzle = mission->getCurrentRoom()->getPuzzle();
 
@@ -26,10 +26,10 @@ void PuzzleScreen::handleEvent(const sf::Event& event){
         if (isLetter == true || isDigit == true){
             if (puzzle->isMissingLetter() == true){
                 if (isLetter == true){
-                    typed = std::string(1, (char)letter);   //only ONE letter: a new letter replaces the old one
+                    typed = string(1, (char)letter);   
                 }
             }
-            else if (typed.size() < 14){                //a riddle answer is a short word, a math answer a short number
+            else if (typed.size() < 14){              
                 typed = typed + (char)letter;
             }
         }
@@ -44,63 +44,60 @@ void PuzzleScreen::handleEvent(const sf::Event& event){
     }
 }
 
-//the player pressed Enter. This is one ATTEMPT, so it costs 1 usage (right or wrong).
+
 void PuzzleScreen::submitAnswer(){
     CrewMember* member = mission->getActive();
     Puzzle* puzzle = mission->getCurrentRoom()->getPuzzle();
 
     member->loseUsage();
     if (puzzle->isCorrect(typed) == true){
-        mission->setWon();                      //the member stole the artifact
+        mission->setWon();                      
         game->changeScreen(SCREEN_RESULT);
     }
-    else if (member->isExhausted() == true){    //wrong, and there is no usage left to try again
+    else if (member->isExhausted() == true){   
         giveUp("Crew lost: no crew member with usage left can continue.");
     }
-    else{                                       //wrong, but the member may try again
+    else{
         message = member->getName() + ": \"" + game->getDialogue()->getLine(member->getName(), EVENT_PUZZLE_WRONG) + "\"";
         typed = "";
     }
 }
 
-//leaves the puzzle after a failure. The next crew member who can act takes over.
-//If nobody can act, the mission is lost with the given reason.
-void PuzzleScreen::giveUp(std::string reasonIfNobody){
-    mission->getCurrentRoom()->newPuzzle();      //the next member gets a different puzzle
+
+void PuzzleScreen::giveUp(string reasonIfNobody){
+    mission->getCurrentRoom()->newPuzzle();     
     if (mission->makeSureActiveCanAct() == false){
         mission->setLost(reasonIfNobody);
         game->changeScreen(SCREEN_RESULT);
     }
     else{
-        game->changeScreen(SCREEN_PLAY);         //back to the vault with the new active member
+        game->changeScreen(SCREEN_PLAY);         
     }
 }
 
-//runs every frame: the clock counts down.
+
 void PuzzleScreen::update(float dt){
     timeLeft = timeLeft - dt;
 
-    //in the last 5 seconds the member says a line (only once).
     if (timeLeft <= 5.0f && timeLeft > 0.0f && saidHurry == false){
         CrewMember* member = mission->getActive();
         message = member->getName() + ": \"" + game->getDialogue()->getLine(member->getName(), EVENT_PUZZLE_LAST_SECONDS) + "\"";
         saidHurry = true;
     }
 
-    //the time is over: this crew member is lost.
     if (timeLeft <= 0.0f){
         mission->getActive()->markLost();
         giveUp("Time ran out and no crew member is left.");
     }
 }
 
-//draws one box for every letter of the word. The '_' is the missing letter: it shows what is typed so far.
-void PuzzleScreen::drawLetterBoxes(sf::RenderWindow& window, std::string question){
+
+void PuzzleScreen::drawLetterBoxes(sf::RenderWindow& window, string question){
     int count = question.size();
     float boxWidth = 72.0f;
     float gap = 12.0f;
     float totalWidth = count * boxWidth + (count - 1) * gap;
-    float startX = 855.0f - totalWidth / 2.0f;   //centred on the terminal panel
+    float startX = 855.0f - totalWidth / 2.0f;  
 
     for (int i = 0; i < count; i++){
         float x = startX + i * (boxWidth + gap);
@@ -111,14 +108,14 @@ void PuzzleScreen::drawLetterBoxes(sf::RenderWindow& window, std::string questio
         box.setFillColor(sf::Color(23, 16, 12));
         box.setOutlineThickness(3.0f);
         if (missing == true){
-            box.setOutlineColor(sf::Color(255, 215, 90));   //the missing letter has a yellow border
+            box.setOutlineColor(sf::Color(255, 215, 90));   
         }
         else{
             box.setOutlineColor(sf::Color(110, 74, 44));
         }
         window.draw(box);
 
-        std::string letter = std::string(1, question[i]);
+        string letter = string(1, question[i]);
         sf::Color color = COLOR_CREAM;
         if (missing == true){
             letter = "?";
@@ -128,11 +125,10 @@ void PuzzleScreen::drawLetterBoxes(sf::RenderWindow& window, std::string questio
     }
 }
 
-//a riddle can be long, so we cut it into two lines at the first space after the middle.
-//a short text (like a math question) stays on one line.
-void PuzzleScreen::drawWrapped(sf::RenderWindow& window, std::string text, float x, float y){
-    int cut = text.find(' ', text.size() / 2);   //the first space after the middle
-    if (cut == (int)std::string::npos || text.size() < 20){
+
+void PuzzleScreen::drawWrapped(sf::RenderWindow& window, string text, float x, float y){
+    int cut = text.find(' ', text.size() / 2);   
+    if (cut == (int)string::npos || text.size() < 20){
         cut = text.size();
     }
     drawText(window, text.substr(0, cut), 30, x, y, COLOR_CREAM, ALIGN_CENTER);
@@ -146,10 +142,10 @@ void PuzzleScreen::draw(sf::RenderWindow& window){
     Room* room = mission->getCurrentRoom();
     Puzzle* puzzle = room->getPuzzle();
 
-    //the study picture, big and dark, behind everything.
-    sf::Sprite picture(background);
-    picture.setScale(5.0f, 5.0f);
-    picture.setPosition((WINDOW_WIDTH - background.getSize().x * 5.0f) / 2.0f, -40.0f);
+    sf::Sprite picture;
+    picture.setTexture(background);
+    picture.setScale(sf::Vector2f(5.0f, 5.0f));
+    picture.setPosition(sf::Vector2f((WINDOW_WIDTH - background.getSize().x * 5.0f) / 2.0f, -40.0f));
     window.draw(picture);
     sf::RectangleShape shade(sf::Vector2f(WINDOW_WIDTH, WINDOW_HEIGHT));
     shade.setFillColor(sf::Color(26, 12, 12, 165));
@@ -157,13 +153,13 @@ void PuzzleScreen::draw(sf::RenderWindow& window){
 
     //top left: where we are
     drawPanel(window, 32, 24, 348, 58);
-    drawText(window, "FLOOR " + std::to_string(mission->getFloorNumber()) + " - VAULT", 25, 51, 36);
+    drawText(window, "FLOOR " + to_string(mission->getFloorNumber()) + " - VAULT", 25, 51, 36);
 
     //left: the crew member who is trying
     member->drawAt(window, 190, 395, 10.0f, DIR_DOWN, 0);
     drawPanel(window, 133, 577, 235, 64);
     drawText(window, member->getName(), 21, 250, 583, COLOR_CREAM, ALIGN_CENTER);
-    drawText(window, "Usage " + std::to_string(member->getUsage()) + "  -  Time " + std::to_string(member->getPuzzleTime()) + " s",
+    drawText(window, "Usage " + to_string(member->getUsage()) + "  -  Time " + to_string(member->getPuzzleTime()) + " s",
              16, 250, 611, COLOR_GOLD, ALIGN_CENTER);
 
     //right: the terminal
@@ -186,7 +182,7 @@ void PuzzleScreen::draw(sf::RenderWindow& window){
     }
     sf::Color clockColor = sf::Color(255, 120, 100);
     drawText(window, "TIME LEFT", 17, 510, 340, sf::Color(184, 170, 160));
-    drawText(window, std::to_string(secondsLeft) + " s", 50, 1198, 322, clockColor, ALIGN_RIGHT);
+    drawText(window, to_string(secondsLeft) + " s", 50, 1198, 322, clockColor, ALIGN_RIGHT);
 
     sf::RectangleShape barBack(sf::Vector2f(690, 25));
     barBack.setPosition(510, 393);
