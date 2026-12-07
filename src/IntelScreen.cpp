@@ -3,64 +3,58 @@
 #include "UI.hpp"
 #include <cmath>
 #include <string>
+//REFERENCE for the sprite and texture lines in this file (same code, same order): SFML official tutorial 2.6, "Sprites and textures"
+//https://www.sfml-dev.org/tutorials/2.6/graphics/sprite/   (sections "Loading a texture" and "Ok, can I have my sprite now?")
 
 
 //set screen up. viewOnly decides if we are just looking or actually starting a mission.
+//CALLED FROM: runs by itself when the object is created: Game::showNextScreen
 IntelScreen::IntelScreen(Game* newGame, bool newViewOnly) : Screen(newGame){
     viewOnly = newViewOnly;
     choice = 0;//start with the first artifact highlighted
     timer = 0.0f; //animation clock starts at zero
 }
 
-//handles the key presses
-//up and down to choose an artifact, enter to confirm, escape to go back
-//if viewOnly is true, enter just goes back to the menu
-//if viewOnly is false, enter saves the choice and goes to the crew screen
+
+//CALLED FROM: Game::run [same name in 7 classes: the real object decides which one runs]
 void IntelScreen::handleEvent(const sf::Event& event){
     if (event.type != sf::Event::KeyPressed){//ignore all events except key presses
         return;
     }
 
     
-    int count = game->getArtifactCount();//how many artifacts are there? (3)
+    int count = game->getArtifactCount();
 
-    //wrap around to the other side if we go past the top or bottom artifact
     if (event.key.code == sf::Keyboard::Up){
         choice = (choice + count - 1) % count;
     }
     else if (event.key.code == sf::Keyboard::Down){
         choice = (choice + 1) % count;
     }
-    else if (event.key.code == sf::Keyboard::Escape){//if the player presses escape, go back to the menu
+    else if (event.key.code == sf::Keyboard::Escape){
         game->changeScreen(SCREEN_MENU);
     }
-    else if (event.key.code == sf::Keyboard::Enter){
-        if (viewOnly == true){//if viewOnly is true, enter just goes back to the menu
+    else if (event.key.code ==
             game->changeScreen(SCREEN_MENU);
         }
-        else{//if viewOnly is false, save the choice and go to the crew select screen
+        else{
             game->setSelectedArtifact(choice);
             game->changeScreen(SCREEN_CREW);
         }
     }
 }
 
-//updates the timer for the blinking text
 void IntelScreen::update(float dt){
     timer = timer + dt;//counts up over time, used to make the TARGET text blink
 }
 
-//draws the screen
-//shows the mansion map on the left and the artifact list on the right
 void IntelScreen::draw(sf::RenderWindow& window){
     drawText(window, "KAZ'S INTEL", 44, 640, 28, COLOR_GOLD, ALIGN_CENTER);
     drawText(window, "Choose the artifact the crew will steal.", 20, 640, 90, COLOR_CREAM, ALIGN_CENTER);
 
-    //find out which floor the currently highlighted artifact is on
-    //so we can highlight that whole floor on the map
+    
     int targetFloor = game->getArtifact(choice)->getFloorNumber();
 
-    //Left side: the map of the mansion 
     drawPanel(window, 60, 140, 500, 330);
     drawText(window, "MANSION MAP", 22, 310, 150, COLOR_GOLD, ALIGN_CENTER);
 
@@ -70,7 +64,7 @@ void IntelScreen::draw(sf::RenderWindow& window){
         bool isTargetFloor = (floorNumber == targetFloor);//the TARGET vault is on this floor
 
         //draw the floor number on the left side of the row of boxes
-        drawText(window, "Floor " + std::to_string(floorNumber), 20, 80, y + 22);
+        drawText(window, "Floor " + to_string(floorNumber), 20, 80, y + 22);
 
         //three boxes per floor. The third one is the vault.
         for (int room = 0; room < 3; room++){
@@ -98,12 +92,12 @@ void IntelScreen::draw(sf::RenderWindow& window){
                 drawText(window, "VAULT", 16, x + 50, y + 8, COLOR_CREAM, ALIGN_CENTER);
                 if (isTargetFloor == true){
                     //the text blinks: its green value goes up and down with a sine wave.
-                    int blink = (int)(120 + 100 * std::sin(timer * 5.0f));
+                    int blink = (int)(120 + 100 * sin(timer * 5.0f));
                     drawText(window, "TARGET", 18, x + 50, y + 34, sf::Color(255, blink, 100), ALIGN_CENTER);
                 }
             }
             else{
-                drawText(window, "Room " + std::to_string(room + 1), 16, x + 50, y + 8, COLOR_CREAM, ALIGN_CENTER);
+                drawText(window, "Room " + to_string(room + 1), 16, x + 50, y + 8, COLOR_CREAM, ALIGN_CENTER);
                 //the rooms have the text "Room 1", "Room 2", or "Room 3"
             }
         }
@@ -121,21 +115,21 @@ void IntelScreen::draw(sf::RenderWindow& window){
             drawPanel(window, 620, y, 600, 96, COLOR_PANEL, sf::Color(120, 90, 60));
         }
 
-        sf::Sprite icon(artifact->getIcon());//the small picture of the artifact
-        icon.setScale(6.0f, 6.0f);//scale the icon up to 48x48 pixels
-        icon.setPosition(640, y + 12);
+        sf::Sprite icon;
+
+        icon.setTexture(artifact->getIcon());//the small picture of the artifact
+        icon.setScale(sf::Vector2f(6.0f, 6.0f));//scale the icon up to 48x48 pixels
+        icon.setPosition(sf::Vector2f(640, y + 12));
         window.draw(icon);
 
-        drawText(window, artifact->getName() + "   (Floor " + std::to_string(artifact->getFloorNumber()) + ")", 26, 740, y + 12);
+        drawText(window, artifact->getName() + "   (Floor " + to_string(artifact->getFloorNumber()) + ")", 26, 740, y + 12);
         drawText(window, artifact->getDescription(), 16, 740, y + 54);
     }
 
-    //bottom: Kaz's advice 
     drawPanel(window, 60, 510, 1160, 110);
     drawText(window, "Kaz: \"The deeper the artifact, the stronger the guards. Pick wisely.\"", 22, 90, 535);
     drawText(window, "Guard strength: floor 1 = 2-5, floor 2 = 4-8, floor 3 = 7-10.", 18, 90, 580, COLOR_GOLD);
     
-    //show the correct controls at the bottom depending on the mode
     if (viewOnly == true){
         drawText(window, "Up / Down look at the artifacts    Esc back", 18, 640, 660, COLOR_GOLD, ALIGN_CENTER);
     }
