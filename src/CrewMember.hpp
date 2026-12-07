@@ -1,51 +1,58 @@
-// CrewMember.hpp
-//one of the six thieves. A CrewMember is a Character (inheritance) that also keeps
-// usage (how many actions are left), puzzle time and whether it was lost.
-
-// OPERATOR OVERLOADING: we make rules for what ">" and "==" mean between a CrewMember and a Guard,
-//so in the fight code we can simply write:  if (crew > guard)
 
 #ifndef CREWMEMBER_HPP
 #define CREWMEMBER_HPP
 #include "Character.hpp"
-
-//how many crew members the game has
+using namespace std;   
 const int MAX_CREW_MEMBERS = 6;
 
-class Guard;//we only need the name here; the full class is included in the .cpp file
-
-class CrewMember:public Character{
+class Guard;  
+class CrewMember : public Character{
     private:
-        //seconds the member gets for a puzzle (used by the puzzle feature later)
-        int puzzleTime;   
+        int puzzleTime;
 
-        //actions left (2 to 5), goes down after every fight won AND ARE RANDOMLY ROLLED AT THE START OF EVERY MISSION. 
-        int usage;  
+        int usage;
 
-        bool lost;          
+        bool lost;
 
-        std::string description; //who this person is (shown on the crew select screen)
-        std::string quote;       //a short line they say (shown on the crew select screen)
+        string description;  
+        string quote;         
+
+        float speed;             //pixels per second
+        int direction;           //one of DIR_DOWN, DIR_LEFT, DIR_RIGHT, DIR_UP
+        sf::Clock animationClock; //a stopwatch: every 0.12 seconds the walking frame changes
+        int walkFrame;            //0 = standing, 1 and 2 = the two walking frames
+        bool isMoving;           //true while a walking key is held
 
     public:
-        CrewMember(std::string newName, int newStrength, int newPuzzleTime, std::string newDescription,
-                std::string newQuote);
+        CrewMember(string newName, int newStrength, int newPuzzleTime, string newDescription,
+                   string newQuote);
 
-        //getters
+        
         int getUsage() const;
         int getPuzzleTime() const;
-        std::string getDescription() const;
-        std::string getQuote() const;
+        string getDescription() const;
+        string getQuote() const;
 
-        void rollUsage();        //picks a random usage from 2 to 5 (called at the start of every mission)
-        void loseUsage();        //usage goes down by 1
-        bool isExhausted() const;//usage is 0
+        void rollUsage();           
+        void loseUsage();           
+        bool isExhausted() const;   
         bool isLost() const;
         void markLost();
-        bool canAct() const;//not lost and still has usage left
+        bool canAct() const;        
 
-        bool operator>(const Guard& guard) const;//my strength is bigger than the guard's
-        bool operator==(const Guard& guard) const;//my strength is equal to the guard's
+        bool operator>(const Guard& guard) const;    
+        bool operator==(const Guard& guard) const;   
+
+        void move(float dx, float dy);
+        float getSpeed() const;
+        void setDirection(int newDirection);
+        void faceTowards(float dx, float dy);          
+        void updateAnimation(bool moving);             
+
+        sf::FloatRect getFeetBoxAt(float atX, float atY) const;
+
+        //replaces Character::draw: uses the direction and the walking frame
+        virtual void draw(sf::RenderWindow& window);
 };
 
 #endif
