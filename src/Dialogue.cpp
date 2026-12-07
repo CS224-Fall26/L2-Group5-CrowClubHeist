@@ -1,11 +1,11 @@
 #include "Dialogue.hpp"
 
 //the names of the speakers. The row of LINES below has the same position as the name here.
-const std::string SPEAKERS[SPEAKER_COUNT] = {"Kaz", "Inej", "Jesper", "Nina", "Matthias", "Wylan", "Guard"};
+const string SPEAKERS[SPEAKER_COUNT] = {"Kaz", "Inej", "Jesper", "Nina", "Matthias", "Wylan", "Guard"};
 
 //LINES[speaker][event]. The events are in this order:
 //  fight won | fight tie | fight lost | puzzle wrong | puzzle last seconds | mission won | mission lost
-const std::string LINES[SPEAKER_COUNT][EVENT_COUNT] = {
+const string LINES[SPEAKER_COUNT][EVENT_COUNT] = {
     //Kaz
     {"Too easy. Next.", "A tie? Somebody finish him.", "Never fight a man you cannot beat.",
      "Wrong. Think, Kaz, think.", "Ten seconds is a lifetime. This is five.",
@@ -36,7 +36,8 @@ const std::string LINES[SPEAKER_COUNT][EVENT_COUNT] = {
      "Who left the vault open?", "Another thief is gone."}
 };
 
-std::string Dialogue::getLine(std::string speaker, int event) const{
+//CALLED FROM: PlayScreen::startFight, PuzzleScreen::submitAnswer, PuzzleScreen::update, ResultScreen::draw
+string Dialogue::getLine(string speaker, int event) const{
     //look for the speaker in the list. When found, give back the line of that row.
     for (int i = 0; i < SPEAKER_COUNT; i++){
         if (SPEAKERS[i] == speaker){
