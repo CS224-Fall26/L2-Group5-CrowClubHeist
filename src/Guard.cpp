@@ -1,62 +1,60 @@
 #include "Guard.hpp"
 #include <iostream>
-//set the guard up. calls the parent (Character) constructor first, then loads the special defeated picture
+
+//CALLED FROM: runs by itself when the object is created: GuardRoom::GuardRoom
 Guard::Guard(int newStrength) : Character("Guard", newStrength, "Guard"){ 
     //the part after the colon above calls the Character constructor first
     defeated = false;
     revealed = false;
-    if (defeatedTexture.loadFromFile("assets/characters/Guard_defeated.png") == false){
-        std::cout << "Could not load Guard_defeated.png" << std::endl;
+    if (!defeatedTexture.loadFromFile("assets/characters/Guard_defeated.png")){
+        cout << "Could not load Guard_defeated.png" << endl;
     }
 }
 
-//halves the guard's strength
-void Guard::weaken(){
-    //whole-number division, so 5 becomes 2
-    strength = strength / 2; 
 
-    //make sure the guard never goes below 1 strength
+void Guard::weaken(){
+    strength = strength / 2; 
     if (strength < 1){ 
         strength = 1;
     }
 }
 
-//marking the guard as defeated so we draw the defeated picture
+//CALLED FROM: GuardRoom::fight
 void Guard::defeat(){
     defeated = true;
 }
 
+//CALLED FROM: GuardRoom::draw, GuardRoom::allGuardsDefeated, GuardRoom::getTouchedGuard, PlayScreen::drawGuardNumbers
 bool Guard::isDefeated() const{
     return defeated;
 }
 
+//CALLED FROM: GuardRoom::onEnter
 void Guard::reveal(){
     revealed = true;
 }
 
-//marks the guard as revealed (used for stealth/vision)
+//CALLED FROM: PlayScreen::drawGuardNumbers
 bool Guard::isRevealed() const{
     return revealed;
 }
 
-//returns a larger box around the guard to check if the player touches them
+//CALLED FROM: GuardRoom::getTouchedGuard
 sf::FloatRect Guard::getTouchBox() const{
     sf::FloatRect feet = getFeetBox();
-    //make the feet box a little bigger on every side.
-    //left and top are shifted back, width and height are increased
     
-    //the feet box a little bigger on every side
+    
     return sf::FloatRect(feet.left - 3.0f, feet.top - 4.0f, feet.width + 6.0f, feet.height + 8.0f);
 }
 
+//CALLED FROM: Character::drawAt, Game::run, Guard::draw, GuardRoom::draw, HowToPlayScreen::draw, IntelScreen::draw ... and 11 more [same name in 13 classes: the real object decides which one runs]
 void Guard::draw(sf::RenderWindow& window){ 
     if (defeated == true){
         defeatedSprite.setTexture(defeatedTexture);
-        defeatedSprite.setPosition(x - 2.0f, y + 4.0f);
+        defeatedSprite.setPosition(sf::Vector2f(x - 2.0f, y + 4.0f));
         window.draw(defeatedSprite);
     }
     else{
-        //not defeated: draw it the normal way, using the parent's draw function
         Character::draw(window);
     }
 }
